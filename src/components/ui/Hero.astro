@@ -9,9 +9,14 @@ interface Props {
   video?: string;
   videoEndBuffer?: number;
   eyebrow?: string;
+  // Logo sopra il titolo, per le pagine senza header (landing a canale
+  // unico, vedi `hideChrome` in BaseLayout): senza barra in alto il marchio
+  // altrimenti non comparirebbe da nessuna parte. Va passato bianco, perche'
+  // sta sul pannello rosso.
+  logo?: string;
 }
 
-const { title, image, imageAlt = title, video, videoEndBuffer = 3, eyebrow } = Astro.props;
+const { title, image, imageAlt = title, video, videoEndBuffer = 3, eyebrow, logo } = Astro.props;
 ---
 
 <div class="hero">
@@ -39,6 +44,7 @@ const { title, image, imageAlt = title, video, videoEndBuffer = 3, eyebrow } = A
   <div class="container hero-inner" class:list={{ "hero-inner--with-photo": image || video }}>
     <div class="hero-copy">
       <div class="hero-title-group">
+        {logo && <img class="hero-logo" src={logo} alt="Passion Fitness Club" width="2520" height="1340" />}
         {eyebrow && <p class="eyebrow hero-eyebrow">{eyebrow}</p>}
         <h1>{title}</h1>
       </div>
@@ -58,6 +64,44 @@ const { title, image, imageAlt = title, video, videoEndBuffer = 3, eyebrow } = A
           videoEl.currentTime = 0;
         }
       });
+    });
+  </script>
+)}
+
+{logo && (
+  <script>
+    // Il logo sta a meta' tra il bordo alto del pannello e il titolo. Il testo
+    // e' centrato in verticale e la sua altezza cambia con lo schermo e con il
+    // font, quindi la posizione non si puo' scrivere in CSS: si misura dove
+    // cade il titolo e si mette il logo nel mezzo. offsetTop e non
+    // getBoundingClientRect: ignora le transform, e il titolo entra con
+    // un'animazione che lo sposta di qualche pixel.
+    document.querySelectorAll<HTMLElement>('.hero:has(.hero-logo)').forEach((hero) => {
+      const logo = hero.querySelector<HTMLElement>('.hero-logo');
+      const pannello = hero.querySelector<HTMLElement>('.hero-inner');
+      const titolo = hero.querySelector<HTMLElement>('h1');
+      if (!logo || !pannello || !titolo) return;
+
+      const posiziona = () => {
+        // Su mobile/totem il logo e' nel flusso, sopra il titolo: niente da fare.
+        if (getComputedStyle(logo).position !== 'absolute') {
+          logo.style.removeProperty('top');
+          return;
+        }
+        const spazio = titolo.offsetTop;
+        logo.style.top = Math.max(16, (spazio - logo.offsetHeight) / 2) + 'px';
+      };
+
+      posiziona();
+      // Tre inneschi, perche' nessuno da solo basta: le dimensioni dei due
+      // elementi (ResizeObserver), la finestra (alcuni browser non notificano
+      // l'osservatore se la scheda non e' visibile) e il caricamento del font
+      // dei titoli, che cambia l'altezza del titolo a pagina gia' disegnata.
+      const osservatore = new ResizeObserver(posiziona);
+      osservatore.observe(pannello);
+      osservatore.observe(titolo);
+      window.addEventListener('resize', posiziona);
+      document.fonts?.ready.then(posiziona);
     });
   </script>
 )}
@@ -120,6 +164,55 @@ const { title, image, imageAlt = title, video, videoEndBuffer = 3, eyebrow } = A
   }
   .hero-eyebrow {
     color: var(--color-red);
+  }
+
+  /* Il marchio (solo se la pagina lo passa), fisso in alto nel pannello
+     rosso come farebbe un header: il blocco di testo e' centrato in verticale
+     e col logo dentro finiva a meta' pannello. Allineato a sinistra al testo
+     (stesso margine laterale del container).
+
+     E' un SVG che si anima da solo (il contorno si scopre, le lettere saltano
+     su una dopo l'altra, poi FITNESS CLUB e il marchio registrato): le
+     animazioni stanno dentro il file, quindi qui non serve altro. */
+  .hero-logo {
+    position: absolute;
+    top: clamp(1.5rem, 5vh, 3rem);
+    left: var(--container-gutter);
+    height: clamp(5.5rem, 12vh, 8rem);
+    width: auto;
+  }
+  /* Su mobile/totem il pannello e' la fascia bassa sotto il video e il testo
+     parte gia' dall'alto: li' il logo resta nel flusso, sopra il titolo, e
+     piu' piccolo per non rubare spazio al testo. */
+  /* + totem: vedi «Il totem verticale del club» in styles/global.css */
+  @media (max-width: 860px),
+    (min-width: 900px) and (min-height: 1200px) and (max-aspect-ratio: 7/10) {
+    .hero-logo {
+      position: static;
+      height: clamp(4.5rem, 9vh, 6.5rem);
+      margin-bottom: var(--space-sm);
+    }
+  }
+  /* Titolo, testo e bottone entrano mentre il logo si disegna, uno dopo
+     l'altro. Solo se c'e' il logo (le altre hero restano ferme come sempre)
+     e solo per chi non ha chiesto meno movimento. */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero:has(.hero-logo) h1 {
+      animation: hero-rise 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) 1.1s both;
+    }
+    .hero:has(.hero-logo) .hero-extra {
+      animation: hero-rise 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) 1.3s both;
+    }
+  }
+  @keyframes hero-rise {
+    from {
+      opacity: 0;
+      transform: translateY(1.25rem);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
   .hero h1 {
     color: var(--text-on-dark);

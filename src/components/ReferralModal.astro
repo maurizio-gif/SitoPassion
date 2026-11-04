@@ -1,0 +1,140 @@
+---
+/**
+ * Il form «Presenta un Amico» in un pannello sovrapposto, come la Prova
+ * Passion in home (`ProvaModal.astro`): il bottone dell'hero lo apre, il form
+ * resta quello di sempre.
+ *
+ * Qui dentro c'e' `ReferralForm`, che si inizializza da solo sull'id
+ * `referral-form` e non sa nulla del pannello: questo componente si occupa
+ * solo di aprire, chiudere e togliere lo scroll alla pagina sotto. Cosi' i
+ * due passi del form, i webhook n8n e i controlli restano dove sono.
+ *
+ * Lo aprono i comandi con `data-cta="referral"` e i link a `#referral`: il
+ * secondo e' quello che si scrive in frontmatter (`heroCtas`), dove non si
+ * possono passare attributi al bottone.
+ */
+import ReferralForm from './ReferralForm.astro';
+---
+
+<div class="rm" id="referral-modal" aria-hidden="true">
+  <div class="rm__backdrop" data-rm-close></div>
+  <div class="rm__panel" role="dialog" aria-modal="true" aria-label="Presenta un Amico">
+    <button type="button" class="rm__close" data-rm-close aria-label="Chiudi">×</button>
+    <ReferralForm />
+  </div>
+</div>
+
+<script>
+  const modal = document.getElementById('referral-modal');
+  if (modal) {
+    let ultimoComando: HTMLElement | null = null;
+
+    function chiudi() {
+      modal!.classList.remove('open');
+      modal!.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('rm-locked');
+      ultimoComando?.focus();
+    }
+
+    function apri(cta: HTMLElement) {
+      ultimoComando = cta;
+      modal!.classList.add('open');
+      modal!.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('rm-locked');
+      /* Il focus va al primo campo: chi apre da tastiera puo' scrivere subito
+         l'email, e chi usa uno screen reader sente dove e' finito. Se il form
+         e' gia' oltre il primo passo, al titolo del passo visibile. */
+      const campo = modal!.querySelector<HTMLElement>('#rf-step-email:not([hidden]) input');
+      const titolo = modal!.querySelector<HTMLElement>('.rf__step:not([hidden]) [data-rf-fuoco]');
+      (campo ?? titolo)?.focus();
+    }
+
+    document.addEventListener('click', (e) => {
+      const target = e.target as HTMLElement | null;
+      const cta = target?.closest<HTMLElement>('[data-cta="referral"], a[href="#referral"]');
+      if (!cta) return;
+      e.preventDefault();
+      apri(cta);
+    });
+
+    modal.querySelectorAll('[data-rm-close]').forEach((el) => el.addEventListener('click', chiudi));
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modal.classList.contains('open')) chiudi();
+    });
+  }
+</script>
+
+<style is:global>
+  /* Lo scroll bloccato mentre il pannello e' aperto. Globale perche' tocca
+     `body`, che sta fuori dal componente. */
+  body.rm-locked {
+    overflow: hidden;
+  }
+</style>
+
+<style>
+  /* Stessa meccanica di `.pf` in ProvaModal: chiuso e' `visibility: hidden`,
+     cosi' non resta nell'ordine di tabulazione. */
+  .rm {
+    position: fixed;
+    inset: 0;
+    z-index: 320;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-sm);
+    opacity: 0;
+    pointer-events: none;
+    visibility: hidden;
+    transition: opacity 0.18s ease, visibility 0s 0.18s;
+  }
+  .rm.open {
+    opacity: 1;
+    pointer-events: auto;
+    visibility: visible;
+    transition: opacity 0.18s ease, visibility 0s;
+  }
+
+  .rm__backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+  }
+
+  .rm__panel {
+    position: relative;
+    width: min(34rem, 100%);
+    max-height: calc(100vh - 2 * var(--space-sm));
+    max-height: calc(100dvh - 2 * var(--space-sm));
+    overflow-y: auto;
+    background: var(--bg-light);
+    color: var(--text-on-light);
+    border: 4px solid var(--accent);
+    border-radius: 16px;
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+  }
+  /* Il form porta il suo padding da pagina intera (`.rf`): dentro il pannello
+     lo da' gia' il pannello, e senza questo il bordo sarebbe doppio. */
+  .rm__panel :global(.rf) {
+    padding: 0;
+    max-width: none;
+  }
+
+  .rm__close {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.75rem;
+    width: 2.25rem;
+    height: 2.25rem;
+    font-size: 1.75rem;
+    line-height: 1;
+    background: none;
+    border: 0;
+    color: var(--text-on-light-muted);
+    cursor: pointer;
+  }
+  .rm__close:hover {
+    color: var(--accent);
+  }
+</style>

@@ -2,12 +2,12 @@
 /**
  * Il form «Presenta un Amico», incorporato nella pagina /referral.
  *
- * Diversamente da `ProvaModal.astro` non e' un modale aperto da una CTA
- * altrove nel sito: qui il form E' la pagina, quindi vive incorporato in
- * fondo a /referral invece che in un pannello sovrapposto. La logica a due
- * passi (email → verifica → amici → invio) e i webhook sono gli stessi
- * principi della Prova Passion, spiegati in `data/referral.ts` e
- * `lib/referralForm.client.js`.
+ * Sta dentro `ReferralModal.astro`, il pannello che la CTA dell'hero di
+ * /referral apre (come la Prova Passion in home con `ProvaModal.astro`): il
+ * form non sa di essere in un pannello, si inizializza da solo sull'id
+ * `referral-form`. La logica a due passi (email → verifica → amici → invio)
+ * e i webhook sono gli stessi principi della Prova Passion, spiegati in
+ * `data/referral.ts` e `lib/referralForm.client.js`.
  *
  * Il sito non parla mai con PerfectGym ne' con Airtable: manda due POST a
  * n8n. Nessuna chiave nel browser, nessuna route server.

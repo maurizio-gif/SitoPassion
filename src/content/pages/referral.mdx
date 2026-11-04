@@ -1,8 +1,12 @@
 ---
 title: Presenta un Amico
 slug: referral
-heroEyebrow: Programma Presenta un Amico
+heroVideo: /videos/hero-provvisorio.mp4
+heroImage: /images/uploads/2024/10/Palestra-11920x.jpg
 heroText: Regala un Pass di 10 giorni al tuo amico, che lo attiva con 20€, e se si iscrive ricevi un voucher da 50€.
+heroCtas:
+  - label: Invita un amico
+    href: "#referral"
 seo:
   title: Presenta un Amico da Passion Fitness Tuscolana
   description: "Invita un amico ad allenarsi con te in Passion Fitness a Roma Tuscolana: Pass di 10 giorni (Sala Pesi, Corsi Fitness, 1 lezione Reformer), 20€ richiesti all'amico per l'attivazione, e un voucher da 50€ per te se si iscrive."
@@ -12,23 +16,25 @@ draft: false
 import HighlightCards from '../../components/ui/HighlightCards.astro';
 import ContentRows from '../../components/ui/ContentRows.astro';
 import ContentRow from '../../components/ui/ContentRow.astro';
-import ReferralForm from '../../components/ReferralForm.astro';
+import CtaSplit from '../../components/ui/CtaSplit.astro';
+import ReferralModal from '../../components/ReferralModal.astro';
 
 <HighlightCards
+  bold
   items={[
     {
       title: 'Sala Pesi',
-      body: 'Oltre 95 postazioni con macchinari Technogym e Panatta, dal lunedì al venerdì 6:20–20:30, sabato e domenica 8:30–17:30.',
+      body: '<strong>Oltre 95 postazioni</strong> Technogym e Panatta: tutta l\'attrezzatura che serve per spingere davvero. <strong>Lun–ven 6:20–20:30</strong> <strong>sab e dom 8:30–17:30</strong>',
       image: '/images/uploads/2025/01/PassionFitness-areacyclette.jpg',
     },
     {
       title: 'Corsi Fitness',
-      body: 'Corsi Energy e Rebalance con una prenotazione alla volta.',
+      body: '<strong>Energy</strong> per darci dentro, <strong>Rebalance</strong> per muoversi meglio: due anime, un solo Pass. Si prenota una lezione alla volta.',
       image: '/images/nuove/fitness3-scaled.jpg',
     },
     {
       title: '1 Lezione di Reformer',
-      body: 'Una lezione in Small Group nel nostro Studio Reformer.',
+      body: 'Una lezione di <strong>Pilates Reformer</strong> in Small Group, nel nostro Studio: poche persone e tutta l\'attenzione dell\'istruttore.',
       image: '/images/nuove/JAK04781-scaled.jpeg',
     },
   ]}
@@ -36,7 +42,7 @@ import ReferralForm from '../../components/ReferralForm.astro';
 
 <ContentRows>
   <ContentRow title="1. Invita il tuo amico" image="/images/uploads/2024/11/Sala-Pesi-2.jpeg" alt="Due persone si allenano insieme in sala pesi">
-    Compila il form qui sotto con i dati di chi vuoi invitare — fino a **3 amici** in un solo invio.
+    Clicca su **Invita un amico** e compila il form con i dati di chi vuoi invitare — fino a **3 amici** in un solo invio.
 
     Il Pass costa **20€**, richiesti al tuo amico al momento dell'attivazione: è utilizzabile una sola volta ed è riservato a chi non ha mai avuto un abbonamento o un pass da noi dal 2020 in poi. Non valido per abbonamenti Fitprime e Wellhub.
   </ContentRow>
@@ -51,4 +57,18 @@ import ReferralForm from '../../components/ReferralForm.astro';
   </ContentRow>
 </ContentRows>
 
-<ReferralForm />
+{/* Il modale e' a posizione fissa e sta PRIMA dell'ultima fascia di proposito:
+    se fosse l'ultimo figlio della pagina, PostBody non riconoscerebbe la
+    fascia come ultimo blocco e lascerebbe sotto una striscia chiara. */}
+<ReferralModal />
+
+<CtaSplit
+  heading="Porta un amico in Passion."
+  text="Compila il form con i suoi dati: gli mandiamo noi il Pass di 10 giorni."
+  buttonLabel="Invita un amico"
+  buttonHref="#referral"
+  image="/images/uploads/2024/11/MRZ08075.jpeg"
+  alt="Passion Fitness Tuscolana"
+  logo="/images/logo-passionfitness-animato.svg"
+  row
+/>

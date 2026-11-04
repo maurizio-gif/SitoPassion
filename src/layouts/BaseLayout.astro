@@ -176,13 +176,27 @@ const { title, description, ogImage, noindex, breadcrumbs, ogTitle, hideChrome }
   // Reveal allo scroll condiviso: qualsiasi elemento con data-reveal riceve
   // .is-visible al primo ingresso in viewport (una volta sola). Il movimento
   // (direzione, fade, ecc.) lo definisce il CSS del singolo componente.
+  // Le immagini con data-avvia-src (oggi il logo SVG animato) non hanno un
+  // file finche' l'elemento che le contiene non entra in vista: un'animazione
+  // dentro un <img> parte al caricamento, e in fondo alla pagina sarebbe gia'
+  // finita quando ci si arriva.
+  function avviaImmagini(el: Element) {
+    el.querySelectorAll<HTMLImageElement>('img[data-avvia-src]').forEach((img) => {
+      img.src = img.dataset.avviaSrc!;
+      img.removeAttribute('data-avvia-src');
+    });
+  }
+
   function initScrollReveal() {
     const els = document.querySelectorAll('[data-reveal]');
     if (!els.length) return;
 
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduceMotion || !('IntersectionObserver' in window)) {
-      els.forEach((el) => el.classList.add('is-visible'));
+      els.forEach((el) => {
+        el.classList.add('is-visible');
+        avviaImmagini(el);
+      });
       return;
     }
 
@@ -191,6 +205,7 @@ const { title, description, ogImage, noindex, breadcrumbs, ogTitle, hideChrome }
         entries.forEach((entry) => {
           if (!entry.isIntersecting) return;
           entry.target.classList.add('is-visible');
+          avviaImmagini(entry.target);
           observer.unobserve(entry.target);
         });
       },

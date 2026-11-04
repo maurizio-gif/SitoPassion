@@ -42,7 +42,14 @@ breadcrumbs.push({ name: title, url: `/${page.data.slug}/` });
   breadcrumbs={breadcrumbs}
   hideChrome={hideChrome}
 >
-  <Hero title={title} image={heroImage} video={heroVideo} eyebrow={heroEyebrow}>
+  {/* Senza header il marchio non c'e' da nessuna parte: lo porta l'hero. */}
+  <Hero
+    title={title}
+    image={heroImage}
+    video={heroVideo}
+    eyebrow={heroEyebrow}
+    logo={hideChrome ? '/images/logo-passionfitness-animato.svg' : undefined}
+  >
     {heroText && <p set:html={heroText} />}
     {heroCtas && heroCtas.length > 0 && (
       <div class="hero-ctas">

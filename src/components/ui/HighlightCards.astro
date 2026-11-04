@@ -20,12 +20,16 @@ interface Item {
 
 interface Props {
   items: Item[];
+  // Paragrafo piu' grande e deciso, con le parole in <strong> evidenziate su
+  // fondo nero. Solo dove serve (oggi /referral): le altre pagine restano
+  // col paragrafo sobrio di sempre.
+  bold?: boolean;
 }
 
-const { items } = Astro.props;
+const { items, bold = false } = Astro.props;
 ---
 
-<section class="highlights">
+<section class:list={['highlights', { 'highlights--bold': bold }]}>
   <div class="highlights__grid" style={`--cols: ${items.length}`}>
     {items.map((item) => (
       <article class="highlights__card">
@@ -36,7 +40,9 @@ const { items } = Astro.props;
         <div class="highlights__overlay"></div>
         <div class="highlights__content">
           <h2>{item.title}</h2>
-          <p class="highlights__body">{item.body}</p>
+          {bold
+            ? <p class="highlights__body" set:html={item.body} />
+            : <p class="highlights__body">{item.body}</p>}
           {item.href && item.cta && (
             <a class="highlights__cta" href={item.href}>
               {item.cta}
@@ -125,6 +131,35 @@ const { items } = Astro.props;
     margin-block: var(--space-2xs);
     color: var(--color-white);
   }
+  /* Variante bold: il paragrafo diventa il protagonista della card in hover.
+     Piu' grande e pieno, con le parole chiave (<strong>) su fondo nero come
+     un evidenziatore, e un piccolo scatto verso l'alto all'apparire. Selettore
+     a tre classi per battere quello base senza toccarne le altre proprieta'
+     (opacity e max-height restano quelle di sempre). */
+  .highlights--bold .highlights__content .highlights__body {
+    font-size: 1.1rem;
+    font-weight: 600;
+    /* Interlinea piu' larga del base: le etichette nere di due righe
+       consecutive non devono toccarsi. */
+    line-height: 1.85;
+    text-wrap: balance;
+    transform: translateY(0.6rem);
+    transition: opacity 0.25s ease, max-height 0.25s ease, margin-block 0.25s ease,
+      color 0.25s ease, transform 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+  .highlights--bold .highlights__card:hover .highlights__body {
+    transform: none;
+  }
+  .highlights--bold .highlights__body :global(strong) {
+    font-weight: 800;
+    color: var(--color-white);
+    background: var(--color-black);
+    padding: 0.08em 0.45em;
+    /* Un'etichetta non si spezza mai (niente "Lun–" / "ven" su due righe):
+       va a capo l'etichetta intera, non una sua parte. */
+    white-space: nowrap;
+  }
+
   /* Solo scritta, nessun box: sottolineato bianco con freccia. Un riquadro
      bianco qui si leggerebbe come un box dentro il box della card. */
   .highlights__cta {

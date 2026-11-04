@@ -11,6 +11,13 @@
 //     compact                (opzionale: mezza schermata invece di una intera,
 //                              per le pagine dove la fascia segue gia' molto
 //                              contenuto ed e' l'ultima cosa prima del footer)
+//     row                    (opzionale: alta come una riga di ContentRow,
+//                              30rem, per le pagine fatte di righe di quella
+//                              misura dove una fascia da mezza o intera
+//                              schermata stonerebbe)
+//     logo="/images/..."          (opzionale: marchio sopra il titolo. Se e'
+//                              il logo SVG animato parte quando la fascia
+//                              entra in vista, non al caricamento della pagina)
 //   />
 import Button from './Button.astro';
 
@@ -23,6 +30,8 @@ interface Props {
   image: string;
   alt?: string;
   compact?: boolean;
+  row?: boolean;
+  logo?: string;
 }
 
 const {
@@ -34,11 +43,26 @@ const {
   image,
   alt = '',
   compact = false,
+  row = false,
+  logo,
 } = Astro.props;
 ---
 
-<section class:list={['cta-split', { 'cta-split--compact': compact }]} data-reveal>
+<section class:list={['cta-split', { 'cta-split--compact': compact, 'cta-split--row': row }]} data-reveal>
   <div class="cta-split__copy">
+    {/* Senza src finche' la fascia non e' in vista: lo imposta lo scroll-reveal
+        di BaseLayout (data-avvia-src). Il pixel trasparente evita il segnaposto
+        di immagine rotta nel frattempo. */}
+    {logo && (
+      <img
+        class="cta-split__logo"
+        src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
+        data-avvia-src={logo}
+        alt="Passion Fitness Club"
+        width="2520"
+        height="1340"
+      />
+    )}
     <h2>{heading}</h2>
     {text && <p>{text}</p>}
     <Button href={buttonHref} variant={buttonVariant}>{buttonLabel}</Button>
@@ -60,6 +84,20 @@ const {
   }
   .cta-split--compact {
     height: 50vh;
+  }
+  /* Come una riga di ContentRow (min-height: 30rem): min-height e non height,
+     cosi' cresce se il testo e' lungo invece di far scorrere il pannello. */
+  .cta-split--row {
+    height: auto;
+    min-height: 30rem;
+  }
+  /* Il marchio sopra il titolo. aspect-ratio esplicito: il segnaposto da 1x1
+     avrebbe altrimenti un rapporto quadrato fino al caricamento dell'SVG. */
+  .cta-split__logo {
+    height: clamp(5rem, 11vh, 7rem);
+    width: auto;
+    aspect-ratio: 2520 / 1340;
+    margin-bottom: var(--space-2xs);
   }
   .cta-split__copy {
     display: flex;
@@ -130,6 +168,9 @@ const {
     .cta-split__copy {
       padding-block: var(--space-md);
       gap: var(--space-2xs);
+    }
+    .cta-split__logo {
+      height: 4rem;
     }
     /* Come negli altri blocchi a piena larghezza: nessuna traslazione
        laterale su mobile, altrimenti il titolo sfora dal viewport. */
