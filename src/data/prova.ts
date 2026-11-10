@@ -22,7 +22,7 @@ export const CODICE = 'PROVA7';
  * quelli dell'abbonamento (5:00-24:00), sono piu' stretti, e vanno detti
  * prima dell'attivazione. Una sola fonte per i due pass.
  */
-export const ORARI_PASS = 'Lun–ven 6:20–20:30 · sab e dom 8:30–17:30';
+export const ORARI_PASS = 'Lun–ven 6:30–20:30 · sab e dom 8:30–17:30';
 
 export const PROVA = {
   codice: CODICE,
