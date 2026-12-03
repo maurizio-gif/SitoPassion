@@ -82,18 +82,32 @@ const { title, description, ogImage, noindex, breadcrumbs, ogTitle, hideChrome }
     <!-- End cookieyes banner -->
 
     <!-- Google Tag Manager -->
-    {/* Subito dopo CookieYes: il container GTM-N68BT5M8 e' lo stesso gia' in
-        uso sul vecchio sito WordPress (via Site Kit), riportato identico per
-        continuita' storica dei dati. GA4 e' installato DIRETTO (vedi blocco
-        gtag.js subito sotto), non come tag dentro questo container: scelta
-        esplicita per evitare la doppia configurazione, i due metodi si
-        escludono a vicenda. */}
+    {/* Subito dopo CookieYes. Container GTM-PKGXN3TZ, nell'account Tag
+        Manager "Passion Fitness" (creato a dicembre 2026). Sostituisce
+        GTM-N68BT5M8, ereditato dal vecchio WordPress via Site Kit: nessuno
+        ne aveva piu' l'accesso, e dentro aveva un Meta Pixel che scavalcava
+        il consenso, GA4 configurato una seconda volta e una conversione
+        Google Ads legata a un bottone che non esiste piu'.
+
+        Cosa deve (e non deve) fare il container, perche' il sito regge solo
+        cosi':
+        - GA4 NON va dentro GTM: e' installato DIRETTO (blocco gtag.js sotto),
+          un secondo Google tag G-N9QTHSFRXY lo configurerebbe due volte.
+        - Il Meta Pixel NON va dentro GTM: il modello ufficiale chiama
+          fbq('consent','grant') da solo e scavalca il blocco sul consenso
+          (vedi blocco Meta Pixel sotto).
+        - La conversione Google Ads della Prova scatta sull'evento
+          'lead_submit', che il form manda al dataLayer all'invio
+          (lib/provaForm.client.js), non sul clic di un bottone.
+        Contenuto atteso (versione 2): Linker conversioni (All Pages),
+        Conversione Google Ads AW-16929534282 (attivatore lead_submit) e il
+        Google tag AW-16929534282 che GTM aggiunge da solo. */}
     <script is:inline>
       (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
       new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
       j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-      })(window,document,'script','dataLayer','GTM-N68BT5M8');
+      })(window,document,'script','dataLayer','GTM-PKGXN3TZ');
     </script>
     <!-- End Google Tag Manager -->
 
@@ -127,7 +141,17 @@ const { title, description, ogImage, noindex, breadcrumbs, ogTitle, hideChrome }
     <!-- Meta Pixel Code -->
     {/* is:inline: lo snippet di terze parti resta esattamente com'e' (script
         classico, eseguito subito). Senza, Astro lo trasforma in
-        type="module", che viene differito a fine parsing. */}
+        type="module", che viene differito a fine parsing.
+
+        Consenso: il Pixel parte con il consenso REVOCATO e manda dati solo
+        quando la persona accetta la categoria "advertisement" di CookieYes
+        (la stessa che CookieYes usa per ad_storage di Google). CookieYes non
+        lo bloccava da solo: PageView e cookie _fbp partivano anche con
+        consenso negato. fbq('consent') vale per tutti i pixel della pagina,
+        quindi nessun altro deve chiamare fbq('consent','grant') per conto
+        suo: e' il motivo per cui il tag Meta dentro GTM va tenuto in pausa.
+        Niente <noscript> col pixel: senza JavaScript non c'e' modo di
+        chiedere il consenso, e quell'immagine tracciava comunque. */}
     <script is:inline>
       !function(f,b,e,v,n,t,s)
       {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
@@ -137,20 +161,32 @@ const { title, description, ogImage, noindex, breadcrumbs, ogTitle, hideChrome }
       t.src=v;s=b.getElementsByTagName(e)[0];
       s.parentNode.insertBefore(t,s)}(window, document,'script',
       'https://connect.facebook.net/en_US/fbevents.js');
+      fbq('consent', 'revoke');
       fbq('init', '3335065516761738');
       fbq('track', 'PageView');
+
+      (function () {
+        function applica(accettato) {
+          fbq('consent', accettato ? 'grant' : 'revoke');
+        }
+        // Scelta fatta adesso (o ricaricata da CookieYes all'avvio).
+        document.addEventListener('cookieyes_consent_update', function (e) {
+          var accettate = (e.detail && e.detail.accepted) || [];
+          applica(accettate.indexOf('advertisement') !== -1);
+        });
+        // Chi torna sul sito con una scelta gia' salvata.
+        document.addEventListener('cookieyes_banner_load', function () {
+          var stato = window.getCkyConsent && window.getCkyConsent();
+          if (stato && stato.categories) applica(stato.categories.advertisement === true);
+        });
+      })();
     </script>
-    <noscript>
-      <img height="1" width="1" style="display:none" alt=""
-        src="https://www.facebook.com/tr?id=3335065516761738&ev=PageView&noscript=1"
-      />
-    </noscript>
     <!-- End Meta Pixel Code -->
   </head>
   <body>
     <!-- Google Tag Manager (noscript) -->
     <noscript>
-      <iframe src="https://www.googletagmanager.com/ns.html?id=GTM-N68BT5M8"
+      <iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PKGXN3TZ"
         height="0" width="0" style="display:none;visibility:hidden"></iframe>
     </noscript>
     <!-- End Google Tag Manager (noscript) -->

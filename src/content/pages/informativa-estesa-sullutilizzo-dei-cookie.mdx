@@ -57,7 +57,7 @@ Il sito è composto da pagine statiche: non c'è un'area riservata, non c'è un 
 
 Servono a capire in forma aggregata come il sito viene usato: quali pagine si leggono, da dove si arriva, dove le persone si fermano. **Si attivano solo con il tuo consenso.**
 
-Usiamo Google Analytics 4 (proprietà `G-N9QTHSFRXY`), caricato direttamente e anche tramite Google Tag Manager (contenitore `GTM-N68BT5M8`). Google Tag Manager di per sé non installa cookie: è il contenitore che decide quali tag caricare.
+Usiamo Google Analytics 4 (proprietà `G-N9QTHSFRXY`), caricato direttamente nella pagina. Sul sito è presente anche Google Tag Manager (contenitore `GTM-PKGXN3TZ`), che carica il monitoraggio delle conversioni di Google Ads descritto al punto 6: di per sé non installa cookie, è il contenitore che decide quali tag caricare.
 
 | Cookie | Fornitore | Finalità | Durata |
 | --- | --- | --- | --- |
@@ -70,13 +70,14 @@ L'indirizzo IP è trattato da Google in forma troncata e non viene usato da noi 
 
 Servono a misurare l'esito delle campagne pubblicitarie e a mostrare annunci pertinenti a chi ha già visitato il sito. **Si attivano solo con il tuo consenso.**
 
-Usiamo il Meta Pixel (identificativo `3335065516761738`), che invia a Meta l'evento di visita e, quando richiedi la Prova Passion, l'evento di contatto.
+Usiamo il Meta Pixel (identificativo `3335065516761738`), che invia a Meta l'evento di visita e, quando richiedi la Prova Passion, l'evento di contatto. Usiamo inoltre il monitoraggio delle conversioni di Google Ads, tramite Google Tag Manager, che registra la richiesta della Prova Passion come risultato della campagna da cui sei arrivato.
 
 | Cookie | Fornitore | Finalità | Durata |
 | --- | --- | --- | --- |
 | `_fbp` | passionfitness.it (Meta) | Identifica il browser per attribuire visite e conversioni alle campagne | 3 mesi |
 | `_fbc` | passionfitness.it (Meta) | Conserva il parametro di clic pubblicitario presente nell'indirizzo, quando arrivi da un annuncio | 3 mesi |
 | `fr` | facebook.com (Meta) | Erogazione e misurazione della pubblicità sui servizi Meta | 3 mesi |
+| `_gcl_au` | passionfitness.it (Google) | Collega la visita al clic su un annuncio Google, per attribuire la conversione alla campagna | 3 mesi |
 
 Oltre ai cookie, quando arrivi da una campagna il sito legge i parametri presenti nell'indirizzo — `utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, `utm_term`, `gclid`, `fbclid` — e, se poi richiedi la Prova Passion, li allega alla richiesta per sapere quale annuncio l'ha generata. Non sono cookie e non restano nel browser: viaggiano solo con quella richiesta.
 
