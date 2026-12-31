@@ -130,11 +130,14 @@ const { title, description, ogImage, noindex, breadcrumbs, ogTitle, hideChrome }
     </script>
     <!-- End Google tag (gtag.js) -->
 
-    <link rel="icon" href="/favicon.ico" sizes="any" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
-    <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    {/* La P del logo con la sua cornice, rossa su nero. `?v=4`: i browser tengono in memoria
+        la favicon vecchia, va alzato se cambia di nuovo. */}
+    <link rel="icon" href="/favicon.ico?v=4" sizes="32x32" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=4" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=4" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=4" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png?v=4" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4" />
     <meta name="generator" content={Astro.generator} />
     <SEO title={title} description={description} ogImage={ogImage} noindex={noindex} breadcrumbs={breadcrumbs} ogTitle={ogTitle} />
 
